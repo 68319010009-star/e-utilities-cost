@@ -1,0 +1,56 @@
+version: '3.8'
+
+services:
+  mariadb:
+    image: mariadb:11
+    container_name: e_utilities_db
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpass
+      MYSQL_DATABASE: e_utilities_cost
+      MYSQL_USER: app_user
+      MYSQL_PASSWORD: app_pass
+    ports:
+      - "3306:3306"
+    volumes:
+      - mariadb_data:/var/lib/mysql
+
+  phpmyadmin:
+    image: phpmyadmin:latest
+    container_name: e_utilities_pma
+    restart: always
+    environment:
+      PMA_HOST: mariadb
+    ports:
+      - "8081:80"
+    depends_on:
+      - mariadb
+
+  backend:
+    image: boomx2/e-utilities-backend:latest
+    container_name: e_utilities_backend
+    restart: always
+    environment:
+      DB_HOST: mariadb
+      DB_PORT: 3306
+      DB_NAME: e_utilities_cost
+      DB_USER: app_user
+      DB_PASSWORD: app_pass
+      JWT_SECRET: supersecretkey
+      PORT: 3000
+    ports:
+      - "3000:3000"
+    depends_on:
+      - mariadb
+
+  frontend:
+    image: boomx2/e-utilities-frontend:latest
+    container_name: e_utilities_frontend
+    restart: always
+    ports:
+      - "8080:80"
+    depends_on:
+      - backend
+
+volumes:
+  mariadb_data:
