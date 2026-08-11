@@ -10,4 +10,4 @@ const router = createRouter({
   routes
 });
 
-module.exports = router;
+export default router;
